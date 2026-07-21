@@ -1,0 +1,122 @@
+# ============================================================
+# InfraForge — Docker Compose (Development)
+# ============================================================
+#
+# WHAT IS DOCKER COMPOSE?
+#   Docker Compose lets you define and run multi-container applications.
+#   Instead of starting each service manually, one command starts everything:
+#
+#     docker compose up
+#
+# WHY USE IT?
+#   InfraForge has 4 services: frontend, backend, PostgreSQL, Redis.
+#   Without Docker Compose, you'd need to:
+#   1. Install PostgreSQL locally
+#   2. Install Redis locally
+#   3. Configure network connections between them
+#   4. Remember to start them all before developing
+#
+#   Docker Compose handles all of this with a single YAML file.
+#
+# HOW THIS WORKS:
+#   - Each service is defined with its image, ports, environment, etc.
+#   - Services communicate via a shared Docker network
+#   - Named volumes persist data across container restarts
+#   - depends_on ensures services start in the right order
+#
+# INTERVIEW QUESTION:
+#   Q: "What's the difference between Docker and Docker Compose?"
+#   A: "Docker manages individual containers. Docker Compose manages
+#      multi-container applications. Compose is for development and
+#      simple deployments. For production orchestration, you'd use
+#      Kubernetes or AWS ECS."
+# ============================================================
+
+services:
+  # ── PostgreSQL Database ──────────────────────────────────────
+  # The primary data store for InfraForge
+  # Stores: users, organizations, projects, deployments, etc.
+  postgres:
+    image: postgres:16-alpine
+    container_name: infraforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: infraforge
+      POSTGRES_PASSWORD: infraforge_secret
+      POSTGRES_DB: infraforge
+    ports:
+      - "5432:5432"      # Expose on host for local tools (pgAdmin, etc.)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # Persist data across restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U infraforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis Cache ──────────────────────────────────────────────
+  # In-memory data store for caching, sessions, and pub/sub
+  redis:
+    image: redis:7-alpine
+    container_name: infraforge-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Backend ──────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: infraforge-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source code for hot-reloading during development
+      # Changes to Python files automatically restart the server
+      - ./backend:/app
+    environment:
+      DATABASE_URL: postgresql+asyncpg://infraforge:infraforge_secret@postgres:5432/infraforge
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "true"
+      ENVIRONMENT: development
+      ALLOWED_ORIGINS: "http://localhost:5173,http://localhost:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy   # Wait for PostgreSQL to be ready
+      redis:
+        condition: service_healthy   # Wait for Redis to be ready
+
+  # ── React Frontend ──────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: infraforge-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules           # Anonymous volume to prevent overwriting node_modules
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+
+# ── Named Volumes ────────────────────────────────────────────
+# Named volumes persist data even when containers are removed
+# This is how your database data survives 'docker compose down'
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local

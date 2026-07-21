@@ -1,0 +1,196 @@
+/*
+ * ============================================================
+ * InfraForge — Design System (Tailwind CSS v4)
+ * ============================================================
+ *
+ * TAILWIND V4: CSS-FIRST CONFIGURATION
+ * Unlike Tailwind v3 (which used tailwind.config.js), v4 puts
+ * all configuration directly in CSS using @theme directives.
+ * This is cleaner — your design tokens live with your styles.
+ *
+ * DESIGN SYSTEM PHILOSOPHY:
+ * A design system ensures visual consistency across the app.
+ * Every color, spacing, and font is defined once and reused.
+ * Companies like Google (Material Design), Stripe, and GitHub
+ * all have design systems for their products.
+ * ============================================================
+ */
+
+@import "tailwindcss";
+
+/* ── Custom Theme Tokens ─────────────────────────────────── */
+@theme {
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Brand Colors — Deep space/cyber theme for a cloud platform */
+  --color-brand-50: oklch(0.97 0.01 250);
+  --color-brand-100: oklch(0.93 0.02 250);
+  --color-brand-200: oklch(0.86 0.05 250);
+  --color-brand-300: oklch(0.76 0.08 250);
+  --color-brand-400: oklch(0.65 0.14 250);
+  --color-brand-500: oklch(0.55 0.18 250);
+  --color-brand-600: oklch(0.48 0.19 250);
+  --color-brand-700: oklch(0.40 0.16 250);
+  --color-brand-800: oklch(0.33 0.12 250);
+  --color-brand-900: oklch(0.27 0.09 250);
+  --color-brand-950: oklch(0.18 0.06 250);
+
+  /* Accent — Electric cyan for highlights */
+  --color-accent-400: oklch(0.82 0.15 190);
+  --color-accent-500: oklch(0.72 0.18 190);
+  --color-accent-600: oklch(0.62 0.16 190);
+
+  /* Success */
+  --color-success-400: oklch(0.79 0.17 155);
+  --color-success-500: oklch(0.69 0.19 155);
+  --color-success-600: oklch(0.59 0.17 155);
+
+  /* Warning */
+  --color-warning-400: oklch(0.82 0.16 80);
+  --color-warning-500: oklch(0.75 0.18 65);
+  --color-warning-600: oklch(0.65 0.17 55);
+
+  /* Danger */
+  --color-danger-400: oklch(0.70 0.18 25);
+  --color-danger-500: oklch(0.60 0.20 25);
+  --color-danger-600: oklch(0.50 0.18 25);
+
+  /* Surface Colors — Dark Mode Palette */
+  --color-surface-950: oklch(0.12 0.02 260);
+  --color-surface-900: oklch(0.16 0.02 260);
+  --color-surface-800: oklch(0.20 0.02 260);
+  --color-surface-700: oklch(0.26 0.02 260);
+  --color-surface-600: oklch(0.33 0.02 260);
+  --color-surface-500: oklch(0.42 0.02 260);
+  --color-surface-400: oklch(0.55 0.01 260);
+  --color-surface-300: oklch(0.68 0.01 260);
+  --color-surface-200: oklch(0.80 0.01 260);
+  --color-surface-100: oklch(0.90 0.005 260);
+  --color-surface-50: oklch(0.96 0.003 260);
+
+  /* Animations */
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-slide-up: slide-up 0.4s ease-out;
+  --animate-slide-in-left: slide-in-left 0.3s ease-out;
+  --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
+  --animate-shimmer: shimmer 2s linear infinite;
+}
+
+/* ── Keyframe Animations ─────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 15px 0 oklch(0.55 0.18 250 / 0.3); }
+  50% { box-shadow: 0 0 30px 5px oklch(0.55 0.18 250 / 0.5); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Base Styles ─────────────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-950);
+  color: var(--color-surface-100);
+  min-height: 100vh;
+}
+
+/* ── Scrollbar Styling ───────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-900);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-600);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-500);
+}
+
+/* ── Glassmorphism Utility ───────────────────────────────── */
+.glass {
+  background: oklch(0.16 0.02 260 / 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid oklch(0.26 0.02 260 / 0.5);
+}
+
+.glass-card {
+  background: oklch(0.16 0.02 260 / 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid oklch(0.26 0.02 260 / 0.3);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: oklch(0.55 0.18 250 / 0.4);
+  box-shadow: 0 8px 32px oklch(0.55 0.18 250 / 0.1);
+}
+
+/* ── Gradient Text ───────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-brand-400), var(--color-accent-400));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Status Indicators ───────────────────────────────────── */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.running {
+  background: var(--color-success-500);
+  box-shadow: 0 0 8px var(--color-success-500);
+}
+
+.status-dot.pending {
+  background: var(--color-warning-500);
+  animation: pulse-glow 2s infinite;
+}
+
+.status-dot.failed {
+  background: var(--color-danger-500);
+  box-shadow: 0 0 8px var(--color-danger-500);
+}

@@ -1,0 +1,36 @@
+# ── Dependencies ──────────────────────────
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ── Environment ──────────────────────────
+.env
+.env.local
+.env.production
+!.env.example
+!backend/.env.example
+
+# ── Build outputs ────────────────────────
+dist/
+build/
+*.egg-info/
+
+# ── IDE ──────────────────────────────────
+.vscode/
+.idea/
+
+# ── OS ───────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Testing ──────────────────────────────
+.pytest_cache/
+.mypy_cache/
+coverage/
+.coverage
+
+# ── Docker ───────────────────────────────
+# Don't ignore docker-compose.yml or Dockerfiles
